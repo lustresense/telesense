@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to TeleSense are documented here.
+
+## v0.0.1 - 2026-12-30
+
+### Added
+- Unified Apple 3D-Glass Web Console (`internal/ui/web/index.html`, identical across Linux & Windows) with Config/Dashboard header lock (Dashboard locked until Bot Token + Pair Owner complete), live 4-file Memory editor (`GET/POST /api/memory` mirroring `SOUL.md`, `USER.md`, `MEMORY.md`, and optional `RULES.md` with auto-sync to OMP), `On Device` / `Remote` mode switch (`POST /api/mode`), live idle session reaper (`POST /api/reap`), Bahasa/English dropdown switcher, sequential port binding (`127.0.0.1:18790..18799`), and 30-minute sliding idle autolock (background polls do not extend session expiry).
+- Global persistent Web UI password Setup/Login flow (`internal/ui/web/auth.go`, `~/.telesense/web_auth.json` with salted 100k-round SHA-256 hash and `0600` permissions): opening `http://127.0.0.1:18790/ui` directly renders Setup Password when no password exists yet, or Login when already configured, sharing one global password across devices and SSH tunnels while keeping CLI bootstrap token links backward-compatible.
+- Apple 3D-Glass Web Control Console (`internal/ui/web/index.html`) with custom TeleSense SVG logo mark (star-morphed paper plane + whoosh lines), strict step-by-step First-Run Wizard (Step 02 pairing locked until Step 01 bot token is saved), and predictable loopback port `127.0.0.1:18790` (with automatic `127.0.0.1:0` fallback if busy).
+- Tightened `DefaultIdleReapAge` from 60m to 30m (`internal/hub/session_manager.go`) so idle agent processes release RAM faster while never interrupting active turns.
+- Real Hermes-style background learning fork (`runBackgroundLearningReview` in `internal/app/app.go`): every 10 user turns (`memoryNudgeInterval`), `ForkRunner` spawns a bounded, isolated 90s background review turn on the active engine to curate grounded facts into `~/.telesense/memories/USER.md` (max 1,375 chars) / `MEMORY.md` (max 2,200 chars) and update reusable `SKILL.md` entries, then re-syncs `~/.omp/agent/APPEND_SYSTEM.md`.
+- Native Telegram HTML UI (`parse_mode="HTML"`) across `/usage` (10-block `▰`/`▱` bar + `<blockquote>` cards + OMP guard), `/menu` (hides AGY-only Usage button on non-AGY engines), `/model`, `/project`, `/sessions`, `/rules`, `/skills`, `/busy`, and inline button callback edits (`editCallbackMessage`), with automatic plain-text fallback on HTML entity errors.
+- Calibrated `MidTurnMode` (`native_steer`, `stdin_queue`, `gateway_queue`) across `driver.Capabilities`, all 5 CLI drivers (`omp`, `agy`, `claude`, `codex`, `gemini`), and `calibrate.ProbedBinary` (`capabilities.json`), plus `/busy` command and cleaner HTML mid-turn busy ack.
+- Native `omp` session cleanup (`SupportsCleanup: true` in `internal/driver/omp/driver.go`): deletes absorbed `<timestamp>_<sessionID>.jsonl` files and matching session artifact directories inside `~/.omp/agent/sessions/` after `FinalizeAndAbsorb` commits to `hub.db`.
+- Built-in Storage Hygiene & Zero-Clutter directive (`DefaultStorageHygieneGuidance` in `internal/core/prompt.go`) injected into L1b Core Guidance across all engines (`agy`, `omp`, `claude`, `codex`, `gemini`) so agents keep scratch files inside `~/.telesense/cache/`, clean up throwaway artifacts immediately, and never create unrequested archives or stray files.
+- Immersive Telegram Room & Topic Context (`internal/app/channel_dir.go`): Hermes-compatible `channel_directory.json` auto-recording on inbound messages and forum topic events, plus compact `<telegram_room_context>` injection (chat name, chat ID, current topic name/ID, sender, and known group topics) so the agent knows its group and topic natively without querying `hub.db`.
+- Native `omp` system prompt synchronization (`SyncOMPAppendSystemPrompt`) writing canonical L0-L4 prompts from `~/.telesense` into `~/.omp/agent/APPEND_SYSTEM.md` for both TeleSense and standalone terminal sessions, plus `--append-system-prompt` CLI flag fallback in `internal/driver/omp`.
+- Redesigned embedded Web Control Console (`internal/ui/web/index.html`) with obsidian dark theme, live KPI telemetry bar, auto-refreshing filterable log console, Prefix/Brain Health budget progress bar, one-click copy helpers, and native `<dialog>` Auto-Rakit modal (zero `innerHTML`, zero external CDNs).
+- Multi-scope Telegram command registration (`default`, `all_private_chats`, `all_group_chats`, `all_chat_administrators`) so Forum Supergroups always reflect current TeleSense commands.
+- `omp models` Unicode table parser with provider-header filtering, `maxDiscoveredModels = 2000`, `maxModelCLIOutputBytes = 1 MiB`, and `/model list <filter>` support.
+- `daemon` subcommand alias for `serve` in `cmd/telesense`.
+
+### Fixed
+- Empty `read` / `write` / `patch` tool call previews in Telegram progress bubbles: `ExtractToolPreview` (`internal/telegram/tool_progress.go`) now matches parameter keys case-insensitively and checks `"Path"`, `"toolSummary"`, `"target_file"`, `"absolute_path"`, `"SearchPath"`, and `"DirectoryPath"`; `internal/driver/agy/driver.go` now emits updated `EventToolStart` when a `RUNNING`/`ACTIVE` step supplies parameters that were empty on initial `PENDING`.
+- `SessionManager.FinalizeAndAbsorb` (`internal/hub/session_manager.go`) now resolves `session_native_id:<sessionID>` from `kv_meta` before calling `drv.Cleanup` (and clears the stale meta key afterward), so both `agy` and `omp` clean their actual native session UUIDs instead of only the TeleSense wrapper key.
+- Forum Supergroup typing indicator (`SendChatAction` in `internal/telegram/client.go`): tracks forum chats via `MarkForumChat` and targets `message_thread_id=1` for the General topic (with automatic retry fallback on non-forum chats) so "typing..." renders inside the topic header rather than on the outer supergroup bar.
+- Persistent streaming CLI hang (`WaitTurn(ctx)`) across `agy`, `omp`, and `claude` drivers.
+- Control commands (`/model`, `/status`, `/stop`, `/new`, bare engine switches) now bypass per-topic FIFO turn queues via `isFastControlMessage`.
+- Engine-scoped model selection per topic (`topicModelMetaKeyForEngine`) preventing cross-engine model ID bleed when switching between `omp` and `agy`.
+- Raised `MaxSoulBytes` from 4 KB to 32 KB so full `SOUL.md` personas are preserved without truncation.
+- Aligned `Makefile` Windows release artifact names (`telesense-windows-amd64.exe`, `telesense-app-windows-amd64.exe`) with `dist/SHA256SUMS.txt`.

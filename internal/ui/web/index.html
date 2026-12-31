@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>TeleSense · Control Console</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #050608;
+    --glass-bg: linear-gradient(180deg, rgba(32, 35, 44, 0.62) 0%, rgba(20, 22, 29, 0.58) 100%);
+    --glass-input: rgba(12, 13, 18, 0.65);
+    --glass-soft: rgba(255, 255, 255, 0.045);
+    --rim: rgba(255, 255, 255, 0.085);
+    --rim-top: rgba(255, 255, 255, 0.15);
+    --shadow-card:
+      0 16px 36px rgba(0, 0, 0, 0.52),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    --shadow-soft:
+      0 6px 16px rgba(0, 0, 0, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+    --shadow-active:
+      0 10px 24px rgba(10, 132, 255, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    --text: #f5f5f7;
+    --text-dim: rgba(245, 245, 247, 0.66);
+    --text-faint: rgba(245, 245, 247, 0.42);
+    --blue: #0a84ff;
+    --green: #30d158;
+    --green-soft: rgba(48, 209, 88, 0.16);
+    --amber: #ffd60a;
+    --amber-soft: rgba(255, 214, 10, 0.14);
+    --red: #ff453a;
+    --divider: rgba(255, 255, 255, 0.065);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --r-lg: 22px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 42% at 20% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(5, 6, 8, 0) 68%),
+      radial-gradient(55% 40% at 82% 8%, rgba(120, 165, 255, 0.08) 0%, rgba(5, 6, 8, 0) 65%),
+      radial-gradient(50% 40% at 50% 100%, rgba(255, 255, 255, 0.03) 0%, rgba(5, 6, 8, 0) 70%);
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .hidden { display: none !important; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding: 2px 6px;
+    color: #f1f5f9;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(10, 11, 15, 0.72);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  }
+  .header-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04));
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: var(--shadow-soft);
+    display: grid;
+    place-items: center;
+    padding: 5px;
+  }
+  .brand {
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ver-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    background: var(--glass-soft);
+    border: 1px solid var(--rim);
+    border-radius: 999px;
+    padding: 1px 8px;
+  }
+
+  nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .seg {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--text-dim);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+  .seg button:hover:not(.locked) { color: var(--text); }
+  .seg button.active {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .seg button.locked {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .lang-wrap { position: relative; }
+  .icon-btn {
+    appearance: none;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--rim);
+    border-top-color: var(--rim-top);
+    color: var(--text-dim);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: var(--shadow-soft);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.12); color: var(--text); }
+  .lang-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 142px;
+    background: rgba(24, 26, 34, 0.94);
+    backdrop-filter: blur(28px) saturate(170%);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    border: 1px solid var(--rim-top);
+    border-radius: 14px;
+    padding: 5px;
+    box-shadow: var(--shadow-card);
+    z-index: 50;
+  }
+  .lang-item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text-dim);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    padding: 8px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lang-item:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+  .lang-item.active { background: rgba(10, 132, 255, 0.18); color: #fff; font-weight: 600; }
+
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid var(--rim);
+    border-top-color: var(--rim-top);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .btn {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-top-color: rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: var(--shadow-soft);
+    transition: background 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+  }
+  .btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+  .btn:active:not(:disabled) { transform: scale(0.985); }
+  .btn:disabled { opacity: 0.36; cursor: not-allowed; box-shadow: none; }
+  .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .btn.primary {
+    background: linear-gradient(180deg, #1e92ff 0%, #0a84ff 100%);
+    border-color: rgba(120, 195, 255, 0.35);
+    color: #fff;
+    box-shadow: var(--shadow-active);
+  }
+  .btn.success {
+    background: linear-gradient(180deg, #3ce065 0%, #30d158 100%);
+    border-color: rgba(155, 255, 180, 0.4);
+    color: #052511;
+    font-weight: 600;
+  }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--text-dim); box-shadow: none; }
+  .btn.ghost:hover:not(:disabled) { background: rgba(255,255,255,0.07); color: var(--text); }
+  .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn.pill { border-radius: 999px; }
+
+  input[type="text"], input[type="password"], select, textarea {
+    width: 100%;
+    background: var(--glass-input);
+    color: var(--text);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-family: inherit;
+    font-size: 13.5px;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4);
+  }
+  textarea {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    resize: vertical;
+    min-height: 106px;
+  }
+  input::placeholder, textarea::placeholder { color: var(--text-faint); }
+
+  main { max-width: 1020px; margin: 0 auto; padding: 28px 22px 64px; }
+
+  .wizard-shell { max-width: 780px; margin: 0 auto; }
+  .wizard-topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .wizard-heading h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
+  .wizard-heading p { margin: 3px 0 0; color: var(--text-dim); font-size: 13px; }
+
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .step-tab {
+    appearance: none;
+    text-align: left;
+    background: var(--glass-bg);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--rim);
+    border-top-color: var(--rim-top);
+    border-radius: 14px;
+    padding: 11px 13px;
+    color: var(--text-dim);
+    cursor: pointer;
+    box-shadow: var(--shadow-soft);
+    transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .step-tab.active {
+    background: rgba(10, 132, 255, 0.16);
+    border-color: rgba(10, 132, 255, 0.48);
+    color: #fff;
+    box-shadow: var(--shadow-active);
+  }
+  .step-tab.done { border-color: rgba(48, 209, 88, 0.36); }
+  .step-tab.locked { opacity: 0.42; box-shadow: none; cursor: not-allowed; }
+  .step-tab-top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; }
+  .step-tab-label { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step-state.ok { color: var(--green); }
+  .step-state.lock { color: var(--text-faint); }
+
+  .wizard-card { padding: 26px 28px; }
+  .wizard-card h2 { margin: 0 0 6px; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+  .wizard-card .lead { margin: 0 0 20px; color: var(--text-dim); font-size: 13.5px; max-width: 58ch; }
+
+  .callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    border: 1px solid transparent;
+  }
+  .callout.warn { background: var(--amber-soft); border-color: rgba(255,214,10,0.28); color: #fef08a; }
+  .callout.ok { background: var(--green-soft); border-color: rgba(48,209,88,0.28); color: #86efac; }
+
+  .field-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .field-row input, .field-row select { flex: 1; min-width: 210px; }
+
+  .guide-list { margin: 0 0 18px; padding-left: 18px; color: var(--text-dim); font-size: 13px; display: grid; gap: 6px; }
+  .code-pill {
+    display: inline-flex;
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    padding: 9px 18px;
+    background: var(--green-soft);
+    border: 1px dashed rgba(48,209,88,0.45);
+    border-radius: 12px;
+    color: #6ee7b7;
+    cursor: pointer;
+  }
+
+  .sub-tabs {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--rim);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+    margin-bottom: 18px;
+  }
+  .sub-tabs button {
+    border: 0;
+    background: transparent;
+    color: var(--text-dim);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .sub-tabs button.active { background: rgba(255,255,255,0.14); color: #fff; }
+
+  .editor-group { display: grid; gap: 14px; }
+  .editor-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 5px; flex-wrap: wrap; }
+  .opt-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--rim);
+    border-radius: 999px;
+    padding: 1px 7px;
+    margin-left: 6px;
+  }
+
+  .wizard-footer {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--divider);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .console-subnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .panel { padding: 22px 24px; margin-bottom: 16px; }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .panel h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+  .panel .sub { margin: 3px 0 0; color: var(--text-dim); font-size: 12.5px; }
+
+  .hero-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .hero-row h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .hero-row p { margin: 0; color: var(--text-dim); font-size: 13px; max-width: 54ch; }
+
+  .mode-switch {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--rim);
+    border-radius: 11px;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .mode-switch button {
+    border: 0;
+    background: transparent;
+    color: var(--text-dim);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 7px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mode-switch button.active {
+    background: linear-gradient(180deg, #1e92ff 0%, #0a84ff 100%);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: var(--shadow-active);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .ram-total-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .ram-number { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+  .meter { height: 7px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; display: flex; gap: 2px; margin-bottom: 10px; }
+  .meter span { height: 100%; transition: width 0.25s ease; }
+  .meter .m-core { background: var(--green); }
+  .meter-caption { font-size: 12px; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 14px; }
+  .key { display: inline-flex; align-items: center; gap: 6px; }
+  .key i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--divider);
+  }
+  .row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .row:first-child { padding-top: 2px; }
+  .row-title { font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .row-sub { font-size: 12.5px; color: var(--text-dim); margin-top: 2px; }
+  .row-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+  .state-tag { font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+  .state-tag.working { background: var(--amber-soft); color: var(--amber); }
+  .state-tag.idle { background: rgba(255,255,255,0.07); color: var(--text-dim); }
+  .state-tag.ok { background: var(--green-soft); color: var(--green); }
+
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    display: inline-flex;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--rim);
+    color: var(--text-dim);
+  }
+  .chip.ok { background: var(--green-soft); border-color: rgba(48,209,88,0.3); color: #6ee7b7; }
+  .chip.warn { background: var(--amber-soft); border-color: rgba(255,214,10,0.3); color: #fde047; }
+  .chip.fail { background: rgba(255,69,58,0.16); border-color: rgba(255,69,58,0.35); color: #ff8a80; }
+
+  .mem-row { padding: 11px 0; border-bottom: 1px solid var(--divider); }
+  .mem-row:last-child { border-bottom: 0; }
+  .mem-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; gap: 8px; }
+  .bar-thin { height: 6px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
+  .bar-thin div { height: 100%; border-radius: 999px; background: var(--blue); transition: width 0.25s ease; }
+  .bar-thin.warn div { background: var(--amber); }
+
+  .meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--divider);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  pre.logs {
+    background: rgba(6, 7, 10, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.6;
+    max-height: 220px;
+    overflow: auto;
+    margin: 0;
+    color: rgba(245, 245, 247, 0.80);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  dialog.modal {
+    padding: 0;
+    border: 1px solid var(--rim-top);
+    border-radius: 22px;
+    background: rgba(24, 26, 34, 0.90);
+    backdrop-filter: blur(34px) saturate(170%);
+    -webkit-backdrop-filter: blur(34px) saturate(170%);
+    color: var(--text);
+    width: min(520px, calc(100vw - 32px));
+    box-shadow: var(--shadow-card);
+  }
+  dialog.modal::backdrop { background: rgba(0,0,0,0.62); backdrop-filter: blur(6px); }
+  .modal-body { padding: 24px; }
+  details#autorakit-advanced { margin-top: 12px; font-size: 12.5px; color: var(--text-dim); }
+  details#autorakit-advanced summary { cursor: pointer; user-select: none; margin-bottom: 8px; }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(30, 32, 42, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--rim-top);
+    color: var(--text);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    box-shadow: var(--shadow-card);
+    z-index: 60;
+    max-width: calc(100vw - 28px);
+    text-align: center;
+  }
+
+  @media (max-width: 860px) {
+    .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .header-inner { padding: 10px 14px; }
+    main { padding: 16px 14px 48px; }
+    .wizard-card, .panel { padding: 18px 16px; }
+    .mode-switch { width: 100%; }
+    .mode-switch button { flex: 1; }
+    .row { flex-direction: column; align-items: flex-start; }
+    .row-right { width: 100%; justify-content: space-between; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand-wrap">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M56 10C42 17 24 23 11 25C16 30 22 33 27 33L52 15L31 37C31 44 35 51 42 56C44 43 49 26 56 10Z" fill="#FFFFFF"/>
+          <path d="M15 33C11 36 7 38 4 38.8C8.5 39.2 13 37.2 16.5 34.4L15 33Z" fill="#FFFFFF" opacity="0.78"/>
+          <path d="M23 39C17 45 11.5 48.5 6 49.8C12.5 50.8 19 47.5 24.5 41.5L23 39Z" fill="#FFFFFF" opacity="0.95"/>
+          <path d="M28 45C22 51 16 54.8 10 56.2C17 57.2 23.8 53.8 29.5 47.5L28 45Z" fill="#FFFFFF" opacity="0.88"/>
+          <path d="M34 52C30 55.8 26 58.2 22.5 59.2C27.2 59.8 31.8 57.5 35.5 53.8L34 52Z" fill="#FFFFFF" opacity="0.74"/>
+        </svg>
+      </div>
+      <div class="brand">TeleSense <span class="ver-pill" id="hdr-ver">v0.0.1</span></div>
+    </div>
+
+    <nav aria-label="Main">
+      <div class="seg" role="tablist">
+        <button type="button" id="nav-config" onclick="showAppMode('config')">Config</button>
+        <button type="button" id="nav-dashboard" onclick="showAppMode('dashboard')">
+          <svg id="dash-lock-ico" class="hidden" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Dashboard</span>
+        </button>
+      </div>
+
+      <div class="lang-wrap">
+        <button type="button" class="icon-btn" id="btn-lang" aria-haspopup="menu" aria-expanded="false" onclick="toggleLangMenu(event)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span id="lang-code">ID</span>
+        </button>
+        <div id="lang-menu" class="lang-menu hidden" role="menu">
+          <button type="button" class="lang-item active" data-lang="id" onclick="setLang('id')"><span>Bahasa</span><span id="chk-id">✓</span></button>
+          <button type="button" class="lang-item" data-lang="en" onclick="setLang('en')"><span>English</span><span id="chk-en"></span></button>
+        </div>
+      </div>
+
+      <button type="button" class="btn primary pill sm" onclick="openAutoRakit()">1-Click AI Auto-Rakit</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== VIEW 1: CONFIG ==================== -->
+  <section id="app-config" class="wizard-shell hidden">
+    <div class="wizard-topbar">
+      <div class="wizard-heading">
+        <h1 id="cfg-title">Config TeleSense</h1>
+        <p id="cfg-sub">Atur bot, kunci akun Owner, memori, dan kalibrasi CLI di satu tempat.</p>
+      </div>
+    </div>
+
+    <div class="stepper">
+      <button type="button" class="step-tab active" data-step="1" onclick="goStep(1)">
+        <div class="step-tab-top"><span>STEP 01</span><span class="step-state" id="st-badge-1">Aktif</span></div>
+        <div class="step-tab-label" id="st-lbl-1">Telegram Bot</div>
+      </button>
+      <button type="button" class="step-tab locked" data-step="2" onclick="goStep(2)">
+        <div class="step-tab-top"><span>STEP 02</span><span class="step-state lock" id="st-badge-2">Terkunci</span></div>
+        <div class="step-tab-label" id="st-lbl-2">Pair Owner</div>
+      </button>
+      <button type="button" class="step-tab locked" data-step="3" onclick="goStep(3)">
+        <div class="step-tab-top"><span>STEP 03</span><span class="step-state lock" id="st-badge-3">Terkunci</span></div>
+        <div class="step-tab-label" id="st-lbl-3">Memory</div>
+      </button>
+      <button type="button" class="step-tab locked" data-step="4" onclick="goStep(4)">
+        <div class="step-tab-top"><span>STEP 04</span><span class="step-state lock" id="st-badge-4">Terkunci</span></div>
+        <div class="step-tab-label" id="st-lbl-4">Calibrate CLIs</div>
+      </button>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="glass wizard-card" id="step-1">
+      <h2 id="s1-title">01 · Sambungkan Telegram Bot</h2>
+      <p class="lead" id="s1-lead">Tempel token dari @BotFather lalu simpan. Bot harus tersambung dulu sebelum bisa menerima /start di langkah berikutnya.</p>
+      <div id="step1-ok" class="callout ok hidden"><span>✓</span><div id="s1-ok-txt">Bot tersambung. Token aman terenkripsi lokal. Lanjut ke Step 02.</div></div>
+      <div class="field-row">
+        <input type="password" id="bot-token" placeholder="123456789:ABCdefGHIjklMNO..." autocomplete="off">
+        <button type="button" class="btn ghost sm" id="btn-tok-vis" onclick="toggleTok()">Tampilkan</button>
+        <button type="button" class="btn primary" id="btn-save-tok" onclick="saveBotToken()">Simpan &amp; Sambungkan</button>
+      </div>
+      <div class="wizard-footer">
+        <span style="font-size:12px;color:var(--text-faint);" id="s1-foot">Step 1 dari 4 · Wajib sebelum Pair Owner</span>
+        <button type="button" class="btn primary" id="next-1" onclick="goStep(2)">Lanjut ke Pair Owner →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="glass wizard-card hidden" id="step-2">
+      <h2 id="s2-title">02 · Kunci Akun Owner (6-Digit /start)</h2>
+      <p class="lead" id="s2-lead">Pairing mengunci bot supaya cuma merespons akun Telegram kamu sendiri.</p>
+      <div id="step2-warn" class="callout warn hidden"><span>!</span><div id="s2-warn-txt">Token belum disimpan. Simpan token bot di Step 01 dulu supaya tombol Generate bisa dipakai.</div></div>
+      <div id="step2-ok" class="callout ok hidden"><span>✓</span><div id="s2-ok-txt">Akun Owner terkunci. Bot sekarang cuma melayani akun kamu.</div></div>
+      <ol class="guide-list">
+        <li id="s2-g1">Klik Generate 6-Digit Code.</li>
+        <li id="s2-g2">Buka bot kamu di Telegram lalu kirim /start &lt;kode&gt;.</li>
+        <li id="s2-g3">Halaman ini otomatis mendeteksi begitu pairing beres.</li>
+      </ol>
+      <div class="field-row" style="margin-bottom:14px;">
+        <button type="button" class="btn success" id="btn-gen-pair" onclick="genPair()">Generate 6-Digit Code</button>
+        <span id="pair-code-box" class="code-pill hidden" onclick="copyPair()">------</span>
+      </div>
+      <div class="wizard-footer">
+        <button type="button" class="btn" id="back-2" onclick="goStep(1)">← Kembali</button>
+        <button type="button" class="btn primary" id="next-2" onclick="goStep(3)">Lanjut ke Memory →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="glass wizard-card hidden" id="step-3">
+      <h2 id="s3-title">03 · Memory, Persona &amp; Skills</h2>
+      <p class="lead" id="s3-lead">Edit langsung keempat file inti di ~/.telesense/ atau impor dari folder Hermes (SOUL.md, USER.md, MEMORY.md, RULES.md, skills/, dan project-notes).</p>
+      <div class="sub-tabs">
+        <button type="button" id="cfg-tab-write" class="active" onclick="setCfgTab('write')">Tulis Sendiri</button>
+        <button type="button" id="cfg-tab-import" onclick="setCfgTab('import')">Import dari Hermes</button>
+      </div>
+
+      <div id="cfg-panel-write">
+        <div class="editor-group">
+          <div>
+            <div class="editor-head">
+              <span><strong id="ed-lbl-soul">Persona Agent</strong> (<code>SOUL.md</code>)</span>
+              <span class="num" style="color:var(--text-faint);" id="cnt-soul">0 / 32.768 B</span>
+            </div>
+            <textarea id="ed-soul" placeholder="Kamu adalah Ujang, partner teknis yang ringkas dan langsung ke inti..." oninput="markDirty();updateCounts()"></textarea>
+          </div>
+          <div>
+            <div class="editor-head">
+              <span><strong id="ed-lbl-user">Preferensi Kamu</strong> (<code>USER.md</code>)</span>
+              <span class="num" style="color:var(--text-faint);" id="cnt-user">0 / 1.375 karakter</span>
+            </div>
+            <textarea id="ed-user" style="min-height:86px;" placeholder="Gaya bahasa santai, utamakan bukti dan hasil langsung..." oninput="markDirty();updateCounts()"></textarea>
+          </div>
+          <div>
+            <div class="editor-head">
+              <span><strong id="ed-lbl-memory">Catatan Lingkungan</strong> (<code>MEMORY.md</code>)</span>
+              <span class="num" style="color:var(--text-faint);" id="cnt-memory">0 / 2.200 karakter</span>
+            </div>
+            <textarea id="ed-memory" style="min-height:86px;" placeholder="Fakta server, path penting, kebiasaan proyek..." oninput="markDirty();updateCounts()"></textarea>
+          </div>
+          <div>
+            <div class="editor-head">
+              <span><strong id="ed-lbl-rules">Aturan Keras</strong> (<code>RULES.md</code>)<span class="opt-tag" id="opt-rules">opsional</span></span>
+              <span class="num" style="color:var(--text-faint);" id="cnt-rules">0 B</span>
+            </div>
+            <textarea id="ed-rules" style="min-height:72px;" placeholder="Aturan wajib lintas semua engine (kosongkan kalau belum perlu)..." oninput="markDirty();updateCounts()"></textarea>
+          </div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn primary" id="btn-save-mem" onclick="saveMemoryFiles()">Simpan Memori</button>
+          <button type="button" class="btn ghost" id="btn-reload-mem" onclick="fetchMemoryFiles(true)">Muat Ulang dari Disk</button>
+        </div>
+      </div>
+
+      <div id="cfg-panel-import" class="hidden">
+        <p class="row-sub" id="imp-note" style="margin-bottom:14px;">Menyalin SOUL.md, USER.md, MEMORY.md, RULES.md, skills/, dan project-notes dari ~/.hermes tanpa menimpa file yang sudah ada.</p>
+        <div class="field-row">
+          <button type="button" class="btn primary" id="btn-import-hermes" onclick="importFromHermes()">Import SOUL / Memory / Skills from Hermes</button>
+        </div>
+        <div id="import-report" class="callout ok hidden" style="margin-top:14px;margin-bottom:0;"><span>✓</span><div id="import-report-text"></div></div>
+      </div>
+
+      <div class="wizard-footer">
+        <button type="button" class="btn" id="back-3" onclick="goStep(2)">← Kembali</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn ghost" id="skip-3" onclick="goStep(4)">Lewati dulu</button>
+          <button type="button" class="btn primary" id="next-3" onclick="goStep(4)">Lanjut ke Calibrate CLIs →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="glass wizard-card hidden" id="step-4">
+      <h2 id="s4-title">04 · Auto-Scan &amp; Calibrate CLIs</h2>
+      <p class="lead" id="s4-lead">Memindai CLI terpasang, deteksi mode mid-turn, lalu bikin backup .telesense.bak sebelum pasang hook.</p>
+      <div id="wiz-cli-chips" class="chip-wrap" style="margin-bottom:16px;"></div>
+      <div id="step4-ok" class="callout ok hidden"><span>✓</span><div id="s4-ok-txt">CLI terkalibrasi. Hook dan APPEND_SYSTEM.md udah sinkron.</div></div>
+      <div class="field-row">
+        <button type="button" class="btn primary" id="btn-cal-wiz" onclick="runCalibrate()">Auto-Scan &amp; Calibrate All</button>
+        <button type="button" class="btn" id="btn-doc-wiz" onclick="runDoctor()">Run Doctor</button>
+      </div>
+      <div class="wizard-footer">
+        <button type="button" class="btn" id="back-4" onclick="goStep(3)">← Kembali</button>
+        <button type="button" class="btn success" id="btn-finish-cfg" onclick="finishConfig()">Selesai &amp; Buka Dashboard →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: DASHBOARD ==================== -->
+  <section id="app-dashboard" class="hidden">
+    <div class="console-subnav">
+      <div class="seg" role="tablist">
+        <button type="button" class="active" data-ctab="main" id="ctab-btn-main" onclick="showConsoleTab('main')">Utama</button>
+        <button type="button" data-ctab="memory" id="ctab-btn-memory" onclick="showConsoleTab('memory')">Memori &amp; Sistem</button>
+      </div>
+      <span class="mono" style="color:var(--text-faint);" id="bind-addr">127.0.0.1:18790</span>
+    </div>
+
+    <!-- SUB-TAB 1: UTAMA -->
+    <div id="ctab-main">
+      <div class="glass panel hero-row">
+        <div>
+          <h1 id="hero-title">Mode Remote aktif</h1>
+          <p id="hero-desc">Bot Telegram nyala penuh di background. Kamu bisa kontrol dan chat agent dari mana aja.</p>
+        </div>
+        <div class="mode-switch" role="group" aria-label="Mode">
+          <button type="button" id="btn-mode-device" onclick="setRunMode('on_device')">On Device</button>
+          <button type="button" id="btn-mode-remote" class="active" onclick="setRunMode('remote')">Remote</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="glass panel">
+            <div class="ram-total-row">
+              <div class="ram-number num" id="ram-total">0.0 MB</div>
+              <span style="font-size:12.5px;color:var(--text-dim);" id="lbl-ram-sub">RAM proses TeleSense saat ini</span>
+            </div>
+            <div class="meter">
+              <span class="m-core" id="m-core" style="width:10%"></span>
+            </div>
+            <div class="meter-caption">
+              <span class="key"><i style="background:var(--green)"></i>TeleSense <span class="num" id="cap-core">0.0 MB</span></span>
+              <span class="key"><i style="background:var(--amber)"></i><span id="lbl-cap-sess">Sesi hidup</span> <span class="num" id="cap-sess">0</span></span>
+            </div>
+          </div>
+
+          <div class="glass panel">
+            <div class="panel-head">
+              <div>
+                <h2 id="lbl-sess-title">Sesi Agent Terbuka</h2>
+                <p class="sub" id="lbl-sess-sub">Sesi nganggur 1 jam otomatis ditutup. Sesi yang lagi kerja tetap aman.</p>
+              </div>
+              <button type="button" class="btn sm" id="btn-reap" onclick="reapIdle()">Tutup yang menganggur</button>
+            </div>
+            <div id="session-list"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="glass panel">
+            <div class="panel-head">
+              <div>
+                <h2 id="lbl-eng-title">Switch Engine</h2>
+                <p class="sub" id="lbl-eng-sub">Switch default engine for new sessions; active topics keep their current engine until /new.</p>
+              </div>
+            </div>
+            <div class="field-row">
+              <select id="engine-select" aria-label="Engine"></select>
+              <button type="button" class="btn primary" id="btn-switch" onclick="switchEngine()">Switch</button>
+            </div>
+            <div id="d-cli-chips" class="chip-wrap" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="glass panel">
+            <div class="panel-head">
+              <div>
+                <h2 id="lbl-logs-title">Recent Logs</h2>
+                <p class="sub" id="lbl-logs-sub">Aktivitas daemon lokal.</p>
+              </div>
+              <button type="button" class="btn sm" id="btn-copy-logs" onclick="copyLogs()">Copy</button>
+            </div>
+            <div style="margin-bottom:8px;">
+              <input type="text" id="log-filter" placeholder="Filter log..." oninput="renderLogs()" style="padding:7px 10px;font-size:12px;">
+            </div>
+            <pre class="logs" id="d-logs"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 2: MEMORI & SISTEM -->
+    <div id="ctab-memory" class="hidden">
+      <div class="two-col">
+        <div class="glass panel">
+          <div class="panel-head">
+            <div>
+              <h2>Prefix / Brain Health</h2>
+              <p class="sub" id="lbl-mem-sub">Keempat file inti di ~/.telesense/, aman dari bengkak otomatis.</p>
+            </div>
+            <button type="button" class="btn sm" id="btn-edit-mem" onclick="openMemConfig()">Edit di Config</button>
+          </div>
+          <div class="mem-row">
+            <div class="mem-top"><span><span id="m-lbl-soul">Persona Agent</span> (<code>SOUL.md</code>)</span><span class="num" style="color:var(--text-dim);" id="m-val-soul">0 / 32.8 KB</span></div>
+            <div class="bar-thin" id="m-bar-soul"><div style="width:0%;"></div></div>
+          </div>
+          <div class="mem-row">
+            <div class="mem-top"><span><span id="m-lbl-user">Preferensi Kamu</span> (<code>USER.md</code>)</span><span class="num" style="color:var(--text-dim);" id="m-val-user">0 / 1.375 karakter</span></div>
+            <div class="bar-thin" id="m-bar-user"><div style="width:0%;"></div></div>
+          </div>
+          <div class="mem-row">
+            <div class="mem-top"><span><span id="m-lbl-memory">Catatan Lingkungan</span> (<code>MEMORY.md</code>)</span><span class="num" style="color:var(--text-dim);" id="m-val-memory">0 / 2.200 karakter</span></div>
+            <div class="bar-thin" id="m-bar-memory"><div style="width:0%;"></div></div>
+          </div>
+          <div class="mem-row">
+            <div class="mem-top"><span><span id="m-lbl-rules">Aturan Keras</span> (<code>RULES.md</code>)<span class="opt-tag" id="m-opt-rules">opsional</span></span><span class="num" style="color:var(--text-dim);" id="m-val-rules">0 B</span></div>
+            <div class="bar-thin" id="m-bar-rules"><div style="width:0%;"></div></div>
+          </div>
+          <div class="meta-line">
+            <span>Prefix Hash: <code id="bh-hash">-</code></span>
+            <span>Rules: <strong class="num" id="bh-rules">0</strong></span>
+            <span>Prefix Size: <strong class="num" id="bh-bytes">0 B</strong></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="glass panel">
+            <div class="panel-head">
+              <div>
+                <h2 id="lbl-sys-title">System Actions</h2>
+                <p class="sub" id="lbl-sys-sub">Kalibrasi ulang CLI atau cek kesehatan sistem.</p>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="btn-cal-dash" onclick="runCalibrate()">Calibrate</button>
+              <button type="button" class="btn" id="btn-doc-dash" onclick="runDoctor()">Doctor</button>
+              <button type="button" class="btn" id="btn-open-cfg" onclick="showAppMode('config')">Buka Config</button>
+            </div>
+          </div>
+
+          <div class="glass panel hidden" id="doctor-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Doctor Report</h2>
+                <p class="sub" id="doctor-sub"></p>
+              </div>
+            </div>
+            <div id="doctor-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg-rakit" class="modal">
+  <div class="modal-body">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h2 style="margin:0;font-size:17px;">1-Click AI Auto-Rakit</h2>
+      <button type="button" class="btn ghost sm" onclick="closeAutoRakit()">Esc</button>
+    </div>
+    <p style="margin:0 0 14px;color:var(--text-dim);font-size:13px;" id="ar-desc">Probes the CLI, runs a TELESENSE_OK smoke test, and configures and verifies this CLI automatically.</p>
+    <input type="text" id="ar-binary" placeholder="/usr/local/bin/my-agent (wajib diisi)">
+    <details id="autorakit-advanced" class="hidden">
+      <summary id="ar-adv-sum">Advanced (mode &amp; args)</summary>
+      <div style="display:grid;gap:8px;">
+        <input type="text" id="ar-mode" placeholder="mode (belum didukung)" disabled>
+        <input type="text" id="ar-args" placeholder="args (belum didukung)" disabled>
+      </div>
+    </details>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button type="button" class="btn success" id="btn-ar-run" onclick="runAutoRakit()">Jalankan Auto-Rakit</button>
+      <button type="button" class="btn" id="btn-ar-cancel" onclick="closeAutoRakit()">Batal</button>
+    </div>
+    <pre class="logs hidden" id="ar-out" style="margin-top:14px;"></pre>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script>
+const I18N = {
+  id: {
+    cfgTitle: 'Config TeleSense',
+    cfgSub: 'Atur bot, kunci akun Owner, memori, dan kalibrasi CLI di satu tempat.',
+    st1: 'Telegram Bot', st2: 'Pair Owner', st3: 'Memory', st4: 'Calibrate CLIs',
+    stDone: '✓ Selesai', stLock: 'Terkunci', stActive: 'Aktif', stReady: 'Siap',
+    s1Title: '01 · Sambungkan Telegram Bot',
+    s1Lead: 'Tempel token dari @BotFather lalu simpan. Bot harus tersambung dulu sebelum bisa menerima /start di langkah berikutnya.',
+    s1Ok: 'Bot tersambung. Token aman terenkripsi lokal. Lanjut ke Step 02.',
+    s1Saved: 'Token tersimpan lokal (gateway belum aktif / standby). Kamu tetap bisa lanjut ke Step 02.',
+    s1Err: 'Token tersimpan, tapi koneksi Telegram bermasalah. Cek ulang token dari @BotFather.',
+    show: 'Tampilkan', hide: 'Sembunyikan', saveTok: 'Simpan & Sambungkan',
+    s1Foot: 'Step 1 dari 4 · Wajib sebelum Pair Owner', next1: 'Lanjut ke Pair Owner →',
+    s2Title: '02 · Kunci Akun Owner (6-Digit /start)',
+    s2Lead: 'Pairing mengunci bot supaya cuma merespons akun Telegram kamu sendiri.',
+    s2Warn: 'Token belum disimpan. Simpan token bot di Step 01 dulu supaya tombol Generate bisa dipakai.',
+    s2Ok: 'Akun Owner terkunci. Bot sekarang cuma melayani akun kamu.',
+    s2g1: 'Klik Generate 6-Digit Code.',
+    s2g2: 'Buka bot kamu di Telegram lalu kirim /start <kode>.',
+    s2g3: 'Halaman ini otomatis mendeteksi begitu pairing beres.',
+    genPair: 'Generate 6-Digit Code', back: '← Kembali', next2: 'Lanjut ke Memory →',
+    s3Title: '03 · Memory, Persona & Skills',
+    s3Lead: 'Edit langsung keempat file inti di ~/.telesense/ atau impor dari folder Hermes (SOUL.md, USER.md, MEMORY.md, RULES.md, skills/, dan project-notes).',
+    tabWrite: 'Tulis Sendiri', tabImport: 'Import dari Hermes',
+    edSoul: 'Persona Agent', edUser: 'Preferensi Kamu', edMemory: 'Catatan Lingkungan', edRules: 'Aturan Keras',
+    optional: 'opsional', saveMem: 'Simpan Memori', reloadMem: 'Muat Ulang dari Disk',
+    impNote: 'Menyalin SOUL.md, USER.md, MEMORY.md, RULES.md, skills/, dan project-notes dari ~/.hermes tanpa menimpa file yang sudah ada.',
+    skip: 'Lewati dulu', next3: 'Lanjut ke Calibrate CLIs →',
+    s4Title: '04 · Auto-Scan & Calibrate CLIs',
+    s4Lead: 'Memindai CLI terpasang, deteksi mode mid-turn, lalu bikin backup .telesense.bak sebelum pasang hook.',
+    s4Ok: 'CLI terdeteksi di capabilities.json. Klik Auto-Scan & Calibrate All buat menyegarkan hook & APPEND_SYSTEM.md.',
+    calAll: 'Auto-Scan & Calibrate All', runDoc: 'Run Doctor', finishCfg: 'Selesai & Buka Dashboard →',
+    tabMain: 'Utama', tabMem: 'Memori & Sistem',
+    heroRemoteTitle: 'Mode Remote aktif',
+    heroRemoteDesc: 'Bot Telegram nyala penuh di background. Kamu bisa kontrol dan chat agent dari mana aja.',
+    heroIdleTitle: 'Mode Remote (standby)',
+    heroIdleDesc: 'Gateway Telegram belum aktif. Simpan token bot di Config dulu atau tunggu koneksi selesai.',
+    heroDevTitle: 'Mode On Device aktif',
+    heroDevDesc: 'Telegram dipause supaya hemat RAM dan nol request API. Kerja langsung di perangkat ini.',
+    ramSub: 'Heap Go daemon TeleSense', capSess: 'Sesi hidup',
+    sessTitle: 'Sesi Agent Terbuka', sessSub: 'Sesi nganggur 1 jam otomatis ditutup. Sesi yang lagi kerja tetap aman.',
+    reapBtn: 'Tutup yang menganggur',
+    sessEmpty: 'Belum ada sesi agent terbuka. RAM lega.',
+    working: 'Sedang bekerja', idle: 'Menganggur',
+    engTitle: 'Switch Engine',
+    engSub: 'Engine default buat sesi baru; topik aktif tetap pakai engine-nya sampai /new.',
+    logsTitle: 'Recent Logs', logsSub: 'Aktivitas daemon lokal.', filterLogs: 'Filter log...',
+    memSub: 'Keempat file inti di ~/.telesense/, aman dari bengkak otomatis.',
+    editMem: 'Edit di Config', sysTitle: 'System Actions', sysSub: 'Kalibrasi ulang CLI atau cek kesehatan sistem.',
+    openCfg: 'Buka Config',
+    arDesc: 'Probe CLI baru, smoke test TELESENSE_OK, lalu pasang dan verifikasi otomatis.',
+    arPh: '/usr/local/bin/my-agent (wajib diisi)',
+    arRun: 'Jalankan Auto-Rakit', cancel: 'Batal',
+    dashLockedToast: 'Selesaikan Telegram Bot & Pair Owner di Config dulu buat buka Dashboard.',
+    chars: 'karakter', emptyTag: 'kosong',
+    savedMemToast: 'Memori tersimpan & disinkronkan ke OMP.',
+    reloadedMemToast: 'Memori dimuat ulang dari disk.'
+  },
+  en: {
+    cfgTitle: 'TeleSense Config',
+    cfgSub: 'Set up your bot, lock Owner access, edit memory, and calibrate CLIs in one place.',
+    st1: 'Telegram Bot', st2: 'Pair Owner', st3: 'Memory', st4: 'Calibrate CLIs',
+    stDone: '✓ Done', stLock: 'Locked', stActive: 'Active', stReady: 'Ready',
+    s1Title: '01 · Connect Telegram Bot',
+    s1Lead: 'Paste your token from @BotFather and save. The bot needs to connect first before it can receive /start in the next step.',
+    s1Ok: 'Bot connected. Token is encrypted locally. Ready for Step 02.',
+    s1Saved: 'Token saved locally (gateway standby / paused). You can still continue to Step 02.',
+    s1Err: 'Token saved, but Telegram connection hit an error. Double-check your @BotFather token.',
+    show: 'Show', hide: 'Hide', saveTok: 'Save & Connect',
+    s1Foot: 'Step 1 of 4 · Required before Pair Owner', next1: 'Next: Pair Owner →',
+    s2Title: '02 · Lock Owner Account (6-Digit /start)',
+    s2Lead: 'Pairing locks the bot so it only replies to your own Telegram account.',
+    s2Warn: 'No token saved yet. Save your bot token in Step 01 first to unlock Generate.',
+    s2Ok: 'Owner locked. The bot now only responds to your account.',
+    s2g1: 'Click Generate 6-Digit Code.',
+    s2g2: 'Open your bot in Telegram and send /start <code>.',
+    s2g3: 'This page detects pairing automatically once you send it.',
+    genPair: 'Generate 6-Digit Code', back: '← Back', next2: 'Next: Memory →',
+    s3Title: '03 · Memory, Persona & Skills',
+    s3Lead: 'Edit all four core files in ~/.telesense/ directly or import from Hermes (SOUL.md, USER.md, MEMORY.md, RULES.md, skills/, and project-notes).',
+    tabWrite: 'Write Manually', tabImport: 'Import from Hermes',
+    edSoul: 'Agent Persona', edUser: 'Your Preferences', edMemory: 'Environment Notes', edRules: 'Hard Rules',
+    optional: 'optional', saveMem: 'Save Memory', reloadMem: 'Reload from Disk',
+    impNote: 'Copies SOUL.md, USER.md, MEMORY.md, RULES.md, skills/, and project-notes from ~/.hermes without overwriting existing files.',
+    skip: 'Skip for now', next3: 'Next: Calibrate CLIs →',
+    s4Title: '04 · Auto-Scan & Calibrate CLIs',
+    s4Lead: 'Scans installed CLIs, detects mid-turn mode, and backs up configs to .telesense.bak before wiring hooks.',
+    s4Ok: 'CLIs detected in capabilities.json. Click Auto-Scan & Calibrate All to refresh hooks & APPEND_SYSTEM.md.',
+    calAll: 'Auto-Scan & Calibrate All', runDoc: 'Run Doctor', finishCfg: 'Finish & Open Dashboard →',
+    tabMain: 'Overview', tabMem: 'Memory & System',
+    heroRemoteTitle: 'Remote mode is live',
+    heroRemoteDesc: 'Telegram bot stays online in the background so you can control and chat with your agents from anywhere.',
+    heroIdleTitle: 'Remote mode (standby)',
+    heroIdleDesc: 'Telegram gateway is not running yet. Save a bot token in Config first or wait for connection.',
+    heroDevTitle: 'On Device mode active',
+    heroDevDesc: 'Telegram polling is paused to save RAM and cut idle API calls. Work directly on this machine.',
+    ramSub: 'TeleSense daemon Go heap', capSess: 'Live sessions',
+    sessTitle: 'Open Agent Sessions', sessSub: 'Idle sessions auto-close after 1 hour. Busy turns are never interrupted.',
+    reapBtn: 'Close idle',
+    sessEmpty: 'No open agent sessions. RAM is clear.',
+    working: 'Working', idle: 'Idle',
+    engTitle: 'Switch Engine',
+    engSub: 'Switch default engine for new sessions; active topics keep their current engine until /new.',
+    logsTitle: 'Recent Logs', logsSub: 'Local daemon activity.', filterLogs: 'Filter logs...',
+    memSub: 'All four core files in ~/.telesense/, capped so they never bloat.',
+    editMem: 'Edit in Config', sysTitle: 'System Actions', sysSub: 'Recalibrate CLIs or run a quick health check.',
+    openCfg: 'Open Config',
+    arDesc: 'Probes the CLI, runs a TELESENSE_OK smoke test, and configures and verifies this CLI automatically.',
+    arPh: '/usr/local/bin/my-agent (required)',
+    arRun: 'Run Auto-Rakit', cancel: 'Cancel',
+    dashLockedToast: 'Finish Telegram Bot & Pair Owner in Config first to unlock Dashboard.',
+    chars: 'chars', emptyTag: 'empty',
+    savedMemToast: 'Memory saved & synced to OMP.',
+    reloadedMemToast: 'Memory reloaded from disk.'
+  }
+};
+
+const state = {
+  lang: localStorage.getItem('telesense_lang') === 'en' ? 'en' : 'id',
+  appMode: '',
+  consoleTab: 'main',
+  step: 1,
+  status: null,
+  memory: { soul: '', user: '', memory: '', rules: '' },
+  memoryLoaded: false,
+  memoryDirty: false
+};
+
+let toastTimer = null;
+let pairPollTimer = null;
+
+function T(k) { return (I18N[state.lang] || I18N.id)[k] || k; }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+}
+
+async function apiFetch(url, opts) {
+  const reqOpts = Object.assign({ credentials: 'same-origin' }, opts || {});
+  const res = await fetch(url, reqOpts);
+  if (res.status === 401) {
+    // Session expired by idle autolock -> reload /ui to show Login screen.
+    window.location.href = '/ui';
+    throw new Error('session expired');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || ('HTTP ' + res.status));
+  }
+  return data;
+}
+
+async function withBusy(btnId, fn) {
+  const btn = document.getElementById(btnId);
+  if (btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+  }
+  try {
+    return await fn();
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function isSetupDone() {
+  const s = state.status;
+  return !!(s && s.bot_configured && s.paired);
+}
+
+function stopPairPolling() {
+  if (pairPollTimer) {
+    clearInterval(pairPollTimer);
+    pairPollTimer = null;
+  }
+}
+
+function startPairPolling() {
+  stopPairPolling();
+  pairPollTimer = setInterval(async () => {
+    try {
+      await fetchStatus(true);
+      if (state.status && state.status.paired) {
+        stopPairPolling();
+        toast(T('s2Ok'));
+      }
+    } catch (_) {}
+  }, 3000);
+}
+
+function toggleLangMenu(e) {
+  e.stopPropagation();
+  const m = document.getElementById('lang-menu');
+  const open = m.classList.toggle('hidden') === false;
+  document.getElementById('btn-lang').setAttribute('aria-expanded', String(open));
+}
+document.addEventListener('click', () => {
+  document.getElementById('lang-menu').classList.add('hidden');
+  document.getElementById('btn-lang').setAttribute('aria-expanded', 'false');
+});
+
+function setLang(lang) {
+  state.lang = lang === 'en' ? 'en' : 'id';
+  localStorage.setItem('telesense_lang', state.lang);
+  document.documentElement.lang = state.lang;
+  document.getElementById('lang-menu').classList.add('hidden');
+  applyI18n();
+  renderAll();
+}
+
+function applyI18n() {
+  document.getElementById('lang-code').textContent = state.lang.toUpperCase();
+  document.getElementById('chk-id').textContent = state.lang === 'id' ? '✓' : '';
+  document.getElementById('chk-en').textContent = state.lang === 'en' ? '✓' : '';
+  document.querySelectorAll('.lang-item').forEach(b => b.classList.toggle('active', b.dataset.lang === state.lang));
+
+  const map = {
+    'cfg-title': 'cfgTitle', 'cfg-sub': 'cfgSub',
+    'st-lbl-1': 'st1', 'st-lbl-2': 'st2', 'st-lbl-3': 'st3', 'st-lbl-4': 'st4',
+    's1-title': 's1Title', 's1-lead': 's1Lead', 's1-ok-txt': 's1Ok',
+    'btn-save-tok': 'saveTok', 's1-foot': 's1Foot', 'next-1': 'next1',
+    's2-title': 's2Title', 's2-lead': 's2Lead', 's2-warn-txt': 's2Warn', 's2-ok-txt': 's2Ok',
+    's2-g1': 's2g1', 's2-g2': 's2g2', 's2-g3': 's2g3',
+    'btn-gen-pair': 'genPair', 'back-2': 'back', 'next-2': 'next2',
+    's3-title': 's3Title', 's3-lead': 's3Lead',
+    'cfg-tab-write': 'tabWrite', 'cfg-tab-import': 'tabImport',
+    'ed-lbl-soul': 'edSoul', 'ed-lbl-user': 'edUser', 'ed-lbl-memory': 'edMemory', 'ed-lbl-rules': 'edRules',
+    'opt-rules': 'optional', 'm-opt-rules': 'optional', 'btn-save-mem': 'saveMem', 'btn-reload-mem': 'reloadMem',
+    'imp-note': 'impNote', 'back-3': 'back', 'skip-3': 'skip', 'next-3': 'next3',
+    's4-title': 's4Title', 's4-lead': 's4Lead', 's4-ok-txt': 's4Ok',
+    'btn-cal-wiz': 'calAll', 'btn-doc-wiz': 'runDoc', 'back-4': 'back', 'btn-finish-cfg': 'finishCfg',
+    'ctab-btn-main': 'tabMain', 'ctab-btn-memory': 'tabMem',
+    'lbl-ram-sub': 'ramSub', 'lbl-cap-sess': 'capSess',
+    'lbl-sess-title': 'sessTitle', 'lbl-sess-sub': 'sessSub', 'btn-reap': 'reapBtn',
+    'lbl-eng-title': 'engTitle', 'lbl-eng-sub': 'engSub',
+    'lbl-logs-title': 'logsTitle', 'lbl-logs-sub': 'logsSub',
+    'lbl-mem-sub': 'memSub', 'btn-edit-mem': 'editMem',
+    'm-lbl-soul': 'edSoul', 'm-lbl-user': 'edUser', 'm-lbl-memory': 'edMemory', 'm-lbl-rules': 'edRules',
+    'lbl-sys-title': 'sysTitle', 'lbl-sys-sub': 'sysSub', 'btn-open-cfg': 'openCfg',
+    'ar-desc': 'arDesc', 'btn-ar-run': 'arRun', 'btn-ar-cancel': 'cancel'
+  };
+  Object.entries(map).forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = T(key);
+  });
+  document.getElementById('log-filter').placeholder = T('filterLogs');
+  document.getElementById('ar-binary').placeholder = T('arPh');
+  const inp = document.getElementById('bot-token');
+  document.getElementById('btn-tok-vis').textContent = inp.type === 'text' ? T('hide') : T('show');
+}
+
+function showAppMode(mode) {
+  if (mode === 'dashboard' && !isSetupDone()) {
+    toast(T('dashLockedToast'));
+    return;
+  }
+  if (mode !== 'config') {
+    stopPairPolling();
+  }
+  state.appMode = mode;
+  document.getElementById('app-config').classList.toggle('hidden', mode !== 'config');
+  document.getElementById('app-dashboard').classList.toggle('hidden', mode !== 'dashboard');
+  document.getElementById('nav-config').classList.toggle('active', mode === 'config');
+  document.getElementById('nav-dashboard').classList.toggle('active', mode === 'dashboard');
+  renderAll();
+}
+
+function showConsoleTab(tab) {
+  state.consoleTab = tab;
+  ['main', 'memory'].forEach(t => document.getElementById('ctab-' + t).classList.toggle('hidden', t !== tab));
+  document.querySelectorAll('[data-ctab]').forEach(b => b.classList.toggle('active', b.dataset.ctab === tab));
+  if (tab === 'memory' && !state.memoryLoaded) {
+    fetchMemoryFiles(false);
+  }
+}
+
+function openMemConfig() {
+  showAppMode('config');
+  goStep(3);
+  setCfgTab('write');
+}
+
+function canOpenStep(n) {
+  const s = state.status;
+  const botOK = !!(s && s.bot_configured);
+  const pairOK = !!(s && s.paired);
+  if (n === 1) return true;
+  if (n === 2) return botOK;
+  return botOK && pairOK;
+}
+
+function goStep(n) {
+  if (!canOpenStep(n)) {
+    const botOK = !!(state.status && state.status.bot_configured);
+    toast(!botOK ? T('s2Warn') : T('dashLockedToast'));
+    return;
+  }
+  state.step = n;
+  if (n !== 2) {
+    stopPairPolling();
+  }
+  for (let i = 1; i <= 4; i++) document.getElementById('step-' + i).classList.toggle('hidden', i !== n);
+  if (n === 3 && !state.memoryLoaded) {
+    fetchMemoryFiles(false);
+  }
+  renderStepper();
+}
+
+function renderStepper() {
+  const s = state.status || {};
+  const botOK = !!s.bot_configured;
+  const pairOK = !!s.paired;
+  const memOK = !!(state.memory.soul || state.memory.user || state.memory.memory);
+  const calOK = Array.isArray(s.calibrated_clis) && s.calibrated_clis.length > 0;
+  const badges = [
+    { done: botOK, unlocked: true },
+    { done: pairOK, unlocked: botOK },
+    { done: memOK, unlocked: botOK && pairOK },
+    { done: calOK, unlocked: botOK && pairOK }
+  ];
+  document.querySelectorAll('.step-tab').forEach((tab, i) => {
+    const n = i + 1;
+    const b = badges[i];
+    const locked = !b.unlocked;
+    tab.classList.toggle('active', state.step === n);
+    tab.classList.toggle('done', b.done);
+    tab.classList.toggle('locked', locked);
+    const st = document.getElementById('st-badge-' + n);
+    if (b.done) { st.textContent = T('stDone'); st.className = 'step-state ok'; }
+    else if (locked) { st.textContent = T('stLock'); st.className = 'step-state lock'; }
+    else if (state.step === n) { st.textContent = T('stActive'); st.className = 'step-state'; }
+    else { st.textContent = T('stReady'); st.className = 'step-state'; }
+  });
+  const s1Box = document.getElementById('step1-ok');
+  s1Box.classList.toggle('hidden', !botOK);
+  if (botOK) {
+    const gw = s.gateway_status || '';
+    const isErr = gw === 'error';
+    s1Box.className = 'callout ' + (isErr ? 'warn' : 'ok');
+    s1Box.firstElementChild.textContent = isErr ? '!' : '✓';
+    document.getElementById('s1-ok-txt').textContent = isErr ? T('s1Err') : (gw === 'running' ? T('s1Ok') : T('s1Saved'));
+  }
+  document.getElementById('next-1').disabled = !botOK;
+  document.getElementById('step2-warn').classList.toggle('hidden', botOK);
+  document.getElementById('step2-ok').classList.toggle('hidden', !pairOK);
+  document.getElementById('btn-gen-pair').disabled = !botOK;
+  document.getElementById('next-2').disabled = !pairOK;
+  document.getElementById('step4-ok').classList.toggle('hidden', !calOK);
+}
+
+function toggleTok() {
+  const inp = document.getElementById('bot-token');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  document.getElementById('btn-tok-vis').textContent = show ? T('hide') : T('show');
+}
+
+async function saveBotToken() {
+  const val = document.getElementById('bot-token').value.trim();
+  if (!val) return toast(state.lang === 'id' ? 'Masukkan token dari @BotFather dulu.' : 'Paste your @BotFather token first.');
+  return withBusy('btn-save-tok', async () => {
+    try {
+      await apiFetch('/api/save-token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: val })
+      });
+      document.getElementById('bot-token').value = '';
+      await fetchStatus();
+      const gw = (state.status && state.status.gateway_status) || '';
+      toast(gw === 'error' ? T('s1Err') : (gw === 'running' ? T('s1Ok') : T('s1Saved')));
+    } catch (e) {
+      toast(e.message);
+    }
+  });
+}
+
+async function genPair() {
+  return withBusy('btn-gen-pair', async () => {
+    try {
+      const data = await apiFetch('/api/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      if (data.pairing_code) {
+        const box = document.getElementById('pair-code-box');
+        box.textContent = data.pairing_code;
+        box.classList.remove('hidden');
+        startPairPolling();
+        toast((state.lang === 'id' ? 'Kirim /start ' : 'Send /start ') + data.pairing_code);
+      } else if (data.paired) {
+        await fetchStatus();
+        toast(T('s2Ok'));
+      }
+    } catch (e) {
+      toast(e.message);
+    }
+  });
+}
+
+function copyPair() {
+  const c = document.getElementById('pair-code-box').textContent;
+  if (c && c !== '------') {
+    navigator.clipboard?.writeText('/start ' + c).catch(() => {});
+    toast('Copied: /start ' + c);
+  }
+}
+
+function setCfgTab(w) {
+  document.getElementById('cfg-tab-write').classList.toggle('active', w === 'write');
+  document.getElementById('cfg-tab-import').classList.toggle('active', w === 'import');
+  document.getElementById('cfg-panel-write').classList.toggle('hidden', w !== 'write');
+  document.getElementById('cfg-panel-import').classList.toggle('hidden', w !== 'import');
+}
+
+function markDirty() { state.memoryDirty = true; }
+
+async function fetchMemoryFiles(forceToast) {
+  try {
+    const data = await apiFetch('/api/memory');
+    state.memory = {
+      soul: data.soul || '',
+      user: data.user || '',
+      memory: data.memory || '',
+      rules: data.rules || ''
+    };
+    state.memoryLoaded = true;
+    if (!state.memoryDirty || forceToast) {
+      document.getElementById('ed-soul').value = state.memory.soul;
+      document.getElementById('ed-user').value = state.memory.user;
+      document.getElementById('ed-memory').value = state.memory.memory;
+      document.getElementById('ed-rules').value = state.memory.rules;
+      state.memoryDirty = false;
+    }
+    updateCounts();
+    renderMemoryHealth();
+    renderStepper();
+    if (forceToast) toast(T('reloadedMemToast'));
+  } catch (e) {
+    if (forceToast) toast(e.message);
+  }
+}
+
+function updateCounts() {
+  const loc = state.lang === 'id' ? 'id-ID' : 'en-US';
+  const soulB = new TextEncoder().encode(document.getElementById('ed-soul').value).length;
+  const userC = Array.from(document.getElementById('ed-user').value).length;
+  const memC = Array.from(document.getElementById('ed-memory').value).length;
+  const rulesB = new TextEncoder().encode(document.getElementById('ed-rules').value).length;
+  document.getElementById('cnt-soul').textContent = soulB.toLocaleString(loc) + ' / 32.768 B';
+  document.getElementById('cnt-user').textContent = userC.toLocaleString(loc) + ' / 1.375 ' + T('chars');
+  document.getElementById('cnt-memory').textContent = memC.toLocaleString(loc) + ' / 2.200 ' + T('chars');
+  document.getElementById('cnt-rules').textContent = rulesB.toLocaleString(loc) + ' B';
+}
+
+async function saveMemoryFiles() {
+  const payload = {
+    soul: document.getElementById('ed-soul').value,
+    user: document.getElementById('ed-user').value,
+    memory: document.getElementById('ed-memory').value,
+    rules: document.getElementById('ed-rules').value
+  };
+  return withBusy('btn-save-mem', async () => {
+    try {
+      await apiFetch('/api/memory', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      state.memory = payload;
+      state.memoryDirty = false;
+      await fetchStatus();
+      renderMemoryHealth();
+      toast(T('savedMemToast'));
+    } catch (e) {
+      toast(e.message);
+    }
+  });
+}
+
+async function importFromHermes() {
+  return withBusy('btn-import-hermes', async () => {
+    try {
+      const data = await apiFetch('/api/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ import_from_hermes: true })
+      });
+      const copied = data.copied || [];
+      const skipped = data.skipped || [];
+      const warnings = data.warnings || [];
+      const parts = [];
+      if (!copied.length) {
+        parts.push('No new files imported from Hermes.');
+      } else {
+        parts.push((state.lang === 'id' ? 'Disalin: ' : 'Copied: ') + copied.join(', '));
+      }
+      if (skipped.length) parts.push((state.lang === 'id' ? 'Dilewati: ' : 'Skipped: ') + skipped.join(', '));
+      if (warnings.length) parts.push((state.lang === 'id' ? 'Peringatan: ' : 'Warnings: ') + warnings.join('; '));
+      const box = document.getElementById('import-report');
+      box.className = 'callout ' + ((warnings.length > 0 || !copied.length) ? 'warn' : 'ok');
+      box.firstElementChild.textContent = (warnings.length > 0 || !copied.length) ? '!' : '✓';
+      document.getElementById('import-report-text').textContent = parts.join(' | ');
+      box.classList.remove('hidden');
+      await fetchMemoryFiles(false);
+      await fetchStatus(false);
+    } catch (e) {
+      toast(e.message);
+    }
+  });
+}
+
+async function runCalibrate() {
+  const btnId = state.appMode === 'config' ? 'btn-cal-wiz' : 'btn-cal-dash';
+  return withBusy(btnId, async () => {
+    try {
+      const data = await apiFetch('/api/calibrate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      await fetchStatus(false);
+      toast(data.message || T('s4Ok'));
+    } catch (e) {
+      toast(e.message);
+    }
+  });
+}
+
+function finishConfig() {
+  if (!isSetupDone()) return toast(T('dashLockedToast'));
+  showAppMode('dashboard');
+  showConsoleTab('main');
+}
+
+async function setRunMode(mode) {
+  const btnId = mode === 'remote' ? 'btn-mode-remote' : 'btn-mode-device';
+  return withBusy(btnId, async () => {
+    try {
+      await apiFetch('/api/mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode })
+      });
+      await fetchStatus(false);
+      const gw = state.status && state.status.gateway_status;
+      if (mode === 'on_device') toast(T('heroDevTitle'));
+      else toast(gw === 'running' ? T('heroRemoteTitle') : T('heroIdleTitle'));
+    } catch (e) {
+      toast(e.message);
+    }
+  });
+}
+
+async function reapIdle() {
+  return withBusy('btn-reap', async () => {
+    try {
+      const data = await apiFetch('/api/reap', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      await fetchStatus(false);
+      const n = data.reaped || 0;
+      toast(n > 0 ? (n + (state.lang === 'id' ? ' sesi idle ditutup.' : ' idle sessions closed.')) : T('sessEmpty'));
+    } catch (e) {
+      toast(e.message);
+    }
+  });
+}
+
+async function switchEngine() {
+  const engine = document.getElementById('engine-select').value;
+  if (!engine) return;
+  return withBusy('btn-switch', async () => {
+    try {
+      await apiFetch('/api/switch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ engine })
+      });
+      await fetchStatus(false);
+      toast((state.lang === 'id' ? 'Engine pindah ke ' : 'Switched engine to ') + engine);
+    } catch (e) {
+      toast(e.message);
+    }
+  });
+}
+
+async function runDoctor() {
+  try {
+    const data = await apiFetch('/api/doctor', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
+    });
+    const checks = data.checks || [];
+    const ok = checks.filter(c => c.status === 'ok').length;
+    document.getElementById('doctor-sub').textContent = ok + ' / ' + checks.length + ' OK';
+    const box = document.getElementById('doctor-list');
+    box.replaceChildren(...checks.map(c => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const left = document.createElement('span');
+      const b = document.createElement('strong');
+      b.textContent = c.name;
+      left.append(b, document.createTextNode(': ' + c.detail));
+      const chip = document.createElement('span');
+      chip.className = 'chip ' + c.status;
+      chip.textContent = c.status;
+      row.append(left, chip);
+      return row;
+    }));
+    document.getElementById('doctor-panel').classList.remove('hidden');
+    if (isSetupDone()) { showAppMode('dashboard'); showConsoleTab('memory'); }
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function renderCLIChips(id) {
+  const s = state.status || {};
+  const clis = s.available_clis || [];
+  const calSet = new Set(s.calibrated_clis || []);
+  const box = document.getElementById(id);
+  box.replaceChildren(...clis.map(c => {
+    const sp = document.createElement('span');
+    const ok = calSet.has(c);
+    sp.className = 'chip' + (ok ? ' ok' : '');
+    sp.textContent = c + (ok ? ' · OK' : ' (not calibrated)');
+    return sp;
+  }));
+}
+
+function renderLogs() {
+  const logs = (state.status && state.status.recent_logs) || [];
+  const q = (document.getElementById('log-filter')?.value || '').trim().toLowerCase();
+  const list = q ? logs.filter(l => l.toLowerCase().includes(q)) : logs;
+  document.getElementById('d-logs').textContent = list.length ? list.join('\n') : '-';
+}
+
+function copyLogs() {
+  navigator.clipboard?.writeText(document.getElementById('d-logs').textContent).catch(() => {});
+  toast(state.lang === 'id' ? 'Log disalin.' : 'Logs copied.');
+}
+
+function openAutoRakit() { document.getElementById('ar-out').classList.add('hidden'); document.getElementById('dlg-rakit').showModal(); }
+function closeAutoRakit() { document.getElementById('dlg-rakit').close(); }
+document.getElementById('dlg-rakit').addEventListener('click', e => { if (e.target === e.currentTarget) closeAutoRakit(); });
+
+async function runAutoRakit() {
+  const bin = document.getElementById('ar-binary').value.trim();
+  const out = document.getElementById('ar-out');
+  if (!bin) {
+    out.classList.remove('hidden');
+    out.textContent = state.lang === 'id' ? 'Path binary wajib diisi.' : 'Binary path is required.';
+    return;
+  }
+  return withBusy('btn-ar-run', async () => {
+    out.classList.remove('hidden');
+    out.textContent = '...';
+    try {
+      const data = await apiFetch('/api/autorakit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ binary_path: bin })
+      });
+      out.textContent = JSON.stringify(data, null, 2);
+      await fetchStatus(false);
+    } catch (e) {
+      out.textContent = e.message;
+    }
+  });
+}
+
+function renderMemoryHealth() {
+  const loc = state.lang === 'id' ? 'id-ID' : 'en-US';
+  const soulB = new TextEncoder().encode(state.memory.soul || '').length;
+  const userC = Array.from(state.memory.user || '').length;
+  const memC = Array.from(state.memory.memory || '').length;
+  const rulesB = new TextEncoder().encode(state.memory.rules || '').length;
+
+  const setBar = (id, pct, warn) => {
+    const el = document.getElementById(id);
+    el.classList.toggle('warn', !!warn);
+    el.firstElementChild.style.width = Math.min(100, Math.round(pct)) + '%';
+  };
+  document.getElementById('m-val-soul').textContent = (soulB / 1024).toFixed(1) + ' / 32.8 KB';
+  setBar('m-bar-soul', (soulB / 32768) * 100, soulB > 28000);
+
+  document.getElementById('m-val-user').textContent = userC.toLocaleString(loc) + ' / 1.375 ' + T('chars');
+  setBar('m-bar-user', (userC / 1375) * 100, userC > 1200);
+
+  document.getElementById('m-val-memory').textContent = memC.toLocaleString(loc) + ' / 2.200 ' + T('chars');
+  setBar('m-bar-memory', (memC / 2200) * 100, memC > 1950);
+
+  document.getElementById('m-val-rules').textContent = rulesB > 0
+    ? ((rulesB / 1024).toFixed(1) + ' / 32.8 KB')
+    : ('0 B (' + T('emptyTag') + ')');
+  setBar('m-bar-rules', rulesB > 0 ? Math.min(100, (rulesB / 32768) * 100) : 0, rulesB > 28000);
+
+  const s = state.status || {};
+  document.getElementById('bh-hash').textContent = s.prefix_hash ? String(s.prefix_hash).slice(0, 12) : '-';
+  document.getElementById('bh-rules').textContent = String(s.rules_count || 0);
+  document.getElementById('bh-bytes').textContent = (s.prefix_bytes || 0).toLocaleString(loc) + ' B';
+}
+
+function renderAll() {
+  const s = state.status || {};
+  if (s.version) document.getElementById('hdr-ver').textContent = 'v' + s.version;
+  document.getElementById('bind-addr').textContent = s.web_addr || window.location.host;
+
+  const locked = !isSetupDone();
+  const dashBtn = document.getElementById('nav-dashboard');
+  dashBtn.classList.toggle('locked', locked);
+  dashBtn.setAttribute('aria-disabled', String(locked));
+  document.getElementById('dash-lock-ico').classList.toggle('hidden', !locked);
+
+  const runMode = s.run_mode === 'on_device' ? 'on_device' : 'remote';
+  const gwStatus = s.gateway_status || 'idle';
+  document.getElementById('btn-mode-device').classList.toggle('active', runMode === 'on_device');
+  document.getElementById('btn-mode-remote').classList.toggle('active', runMode === 'remote');
+  document.getElementById('btn-mode-remote').disabled = !s.bot_configured;
+  if (runMode === 'on_device') {
+    document.getElementById('hero-title').textContent = T('heroDevTitle');
+    document.getElementById('hero-desc').textContent = T('heroDevDesc');
+  } else if (gwStatus === 'running') {
+    document.getElementById('hero-title').textContent = T('heroRemoteTitle');
+    document.getElementById('hero-desc').textContent = T('heroRemoteDesc');
+  } else {
+    document.getElementById('hero-title').textContent = T('heroIdleTitle');
+    document.getElementById('hero-desc').textContent = T('heroIdleDesc');
+  }
+
+  const ramMB = typeof s.ram_mb === 'number' ? s.ram_mb : 0;
+  document.getElementById('ram-total').textContent = ramMB.toFixed(1) + ' MB';
+  document.getElementById('cap-core').textContent = ramMB.toFixed(1) + ' MB';
+  document.getElementById('m-core').style.width = Math.min(100, Math.max(4, (ramMB / 256) * 100)).toFixed(1) + '%';
+
+  const sessions = s.active_sessions || [];
+  document.getElementById('cap-sess').textContent = String(sessions.length);
+  const idleCount = sessions.filter(x => !x.working).length;
+  document.getElementById('btn-reap').disabled = idleCount === 0;
+
+  const sList = document.getElementById('session-list');
+  sList.replaceChildren();
+  if (!sessions.length) {
+    const empty = document.createElement('div');
+    empty.className = 'row-sub';
+    empty.textContent = T('sessEmpty');
+    sList.appendChild(empty);
+  } else {
+    sessions.forEach(sess => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const left = document.createElement('div');
+      const title = document.createElement('div');
+      title.className = 'row-title';
+      title.textContent = (sess.engine || 'agent').toUpperCase() + ' · ' + String(sess.id || '').slice(0, 8);
+      const tag = document.createElement('span');
+      tag.className = 'state-tag ' + (sess.working ? 'working' : 'idle');
+      tag.textContent = sess.working ? T('working') : T('idle');
+      title.appendChild(tag);
+      left.append(title);
+      const right = document.createElement('div');
+      right.className = 'row-right';
+      const idleTxt = document.createElement('span');
+      idleTxt.className = 'mono num';
+      idleTxt.style.color = 'var(--text-dim)';
+      idleTxt.textContent = Math.floor((sess.idle_sec || 0) / 60) + 'm';
+      right.append(idleTxt);
+      row.append(left, right);
+      sList.appendChild(row);
+    });
+  }
+
+  const clis = s.available_clis || [];
+  const calSet = new Set(s.calibrated_clis || []);
+  const sel = document.getElementById('engine-select');
+  sel.replaceChildren(...clis.map(c => {
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c + (calSet.has(c) ? '' : ' (not calibrated)');
+    if (c === s.active_engine) opt.selected = true;
+    return opt;
+  }));
+
+  if (s.pairing_code && !s.paired) {
+    const box = document.getElementById('pair-code-box');
+    box.textContent = s.pairing_code;
+    box.classList.remove('hidden');
+  }
+
+  renderCLIChips('wiz-cli-chips');
+  renderCLIChips('d-cli-chips');
+  renderMemoryHealth();
+  renderStepper();
+  renderLogs();
+}
+
+async function fetchStatus(background) {
+  const opts = background ? { headers: { 'X-TS-Background': '1' } } : undefined;
+  state.status = await apiFetch('/api/status', opts);
+  if (!state.appMode) {
+    state.appMode = isSetupDone() ? 'dashboard' : 'config';
+    document.getElementById('app-config').classList.toggle('hidden', state.appMode !== 'config');
+    document.getElementById('app-dashboard').classList.toggle('hidden', state.appMode !== 'dashboard');
+    document.getElementById('nav-config').classList.toggle('active', state.appMode === 'config');
+    document.getElementById('nav-dashboard').classList.toggle('active', state.appMode === 'dashboard');
+  }
+  renderAll();
+}
+
+(async function init() {
+  document.documentElement.lang = state.lang;
+  applyI18n();
+  try {
+    await fetchStatus(false);
+    await fetchMemoryFiles(false);
+  } catch (_) {}
+  setInterval(() => { fetchStatus(true).catch(() => {}); }, 8000);
+})();
+</script>
+</body>
+</html>

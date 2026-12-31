@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-label="Windows Portable Zero-C-Trash Directory Layout">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0D10"/>
+      <stop offset="100%" stop-color="#101319"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#171B22"/>
+      <stop offset="100%" stop-color="#12151B"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="380" rx="18" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1198" height="378" rx="17" fill="none" stroke="#252A34" stroke-width="1.5"/>
+
+  <text x="36" y="42" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.8">WINDOWS PORTABLE INSTALLER · ZERO C: TRASH</text>
+  <text x="36" y="68" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="22" font-weight="600">Self-Contained Directory Layout (Native Win32 Setup Wizard)</text>
+
+  <!-- Left: Chosen Install Directory (D:\TeleSense) -->
+  <g transform="translate(36, 98)">
+    <rect x="0" y="0" width="668" height="246" rx="16" fill="url(#panel)" stroke="#2E3644" stroke-width="1.4"/>
+    <circle cx="24" cy="30" r="5" fill="#34D399"/>
+    <text x="38" y="35" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600">D:\TeleSense\   (User-Chosen Directory)</text>
+
+    <!-- Binaries column -->
+    <rect x="20" y="54" width="290" height="172" rx="12" fill="#101319" stroke="#252B36" stroke-width="1"/>
+    <text x="34" y="78" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.2">EXECUTABLES &amp; MARKER</text>
+    <text x="34" y="106" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">telesense-app.exe   (Tray + UI)</text>
+    <text x="34" y="130" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">telesense.exe       (CLI + Hook)</text>
+    <text x="34" y="154" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">uninstall.exe       (Clean Removal)</text>
+    <text x="34" y="182" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">telesense.home  -&gt;  .telesense</text>
+    <text x="34" y="206" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">Auto-resolved before OS Home</text>
+
+    <!-- Co-located .telesense column -->
+    <rect x="330" y="54" width="318" height="172" rx="12" fill="#101319" stroke="#252B36" stroke-width="1"/>
+    <text x="344" y="78" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.2">CO-LOCATED .telesense\</text>
+    <text x="344" y="106" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">hub.db (+ WAL/SHM)</text>
+    <text x="344" y="130" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">secrets\secrets.bin (DPAPI)</text>
+    <text x="344" y="154" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">SOUL.md · RULES.md · memories\</text>
+    <text x="344" y="178" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">skills\ · harnesses\ · logs\</text>
+    <text x="344" y="202" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">web_auth.json · tmp\</text>
+  </g>
+
+  <!-- Connector -->
+  <line x1="704" y1="221" x2="758" y2="221" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Right: Windows System Footprint -->
+  <g transform="translate(764, 98)">
+    <rect x="0" y="0" width="400" height="114" rx="14" fill="url(#panel)" stroke="#2A313E" stroke-width="1.2"/>
+    <circle cx="20" cy="28" r="4" fill="#34D399"/>
+    <text x="32" y="32" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600">Drive C:\Users\ &amp; AppData</text>
+    <text x="20" y="60" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">0 TeleSense files created</text>
+    <text x="20" y="84" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">No %USERPROFILE%\.telesense</text>
+    <text x="20" y="100" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">No %TEMP% writes from Auto-Rakit</text>
+
+    <rect x="0" y="130" width="400" height="116" rx="14" fill="url(#panel)" stroke="#2A313E" stroke-width="1.2"/>
+    <circle cx="20" cy="158" r="4" fill="#60A5FA"/>
+    <text x="32" y="162" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600">HKCU Registry Only (No Admin)</text>
+    <text x="20" y="190" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">HKCU\...\Run\TeleSense</text>
+    <text x="20" y="208" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">-&gt; "D:\TeleSense\telesense-app.exe"</text>
+    <text x="20" y="230" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">HKCU\...\Uninstall\TeleSense</text>
+  </g>
+</svg>

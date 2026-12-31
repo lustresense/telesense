@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="TeleSense Policy Gate and Session Lifecycle">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0D10"/>
+      <stop offset="100%" stop-color="#101319"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#171B22"/>
+      <stop offset="100%" stop-color="#12151B"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="340" rx="18" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1198" height="338" rx="17" fill="none" stroke="#252A34" stroke-width="1.5"/>
+
+  <text x="36" y="42" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.8">EXECUTION &amp; SAFETY · FAIL-CLOSED PIPELINE</text>
+  <text x="36" y="68" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="22" font-weight="600">PreToolUse Approval Gate and Session Lifecycle</text>
+
+  <!-- Step 1 -->
+  <g transform="translate(36, 104)">
+    <rect x="0" y="0" width="236" height="196" rx="14" fill="url(#panel)" stroke="#2A313E" stroke-width="1.2"/>
+    <text x="18" y="30" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">STEP 01</text>
+    <text x="18" y="54" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600">Authorized Ingress</text>
+    <text x="18" y="84" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Paired owner check</text>
+    <text x="18" y="106" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Drop bots &amp; forwards</text>
+    <text x="18" y="128" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Fast control bypass</text>
+    <text x="18" y="150" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Per-topic FIFO turn</text>
+  </g>
+
+  <line x1="272" y1="202" x2="318" y2="202" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 2 -->
+  <g transform="translate(324, 104)">
+    <rect x="0" y="0" width="268" height="196" rx="14" fill="url(#panel)" stroke="#2A313E" stroke-width="1.2"/>
+    <text x="18" y="30" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">STEP 02</text>
+    <text x="18" y="54" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600">PreToolUse Policy Gate</text>
+    <text x="18" y="84" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Tier 1  Safe read -&gt; Allow</text>
+    <text x="18" y="110" fill="#FBBF24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Tier 2  Risky -&gt; TG Confirm</text>
+    <text x="18" y="136" fill="#F87171" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Tier 3  Destructive -&gt; Deny</text>
+    <text x="18" y="168" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">Timeout/error = fail-closed deny</text>
+  </g>
+
+  <line x1="592" y1="202" x2="638" y2="202" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 3 -->
+  <g transform="translate(644, 104)">
+    <rect x="0" y="0" width="240" height="196" rx="14" fill="url(#panel)" stroke="#2A313E" stroke-width="1.2"/>
+    <text x="18" y="30" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">STEP 03</text>
+    <text x="18" y="54" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600">Live Stream &amp; Log</text>
+    <text x="18" y="84" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Single-bubble progress</text>
+    <text x="18" y="106" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Inline [Stop] button</text>
+    <text x="18" y="128" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Redacted tool output</text>
+    <text x="18" y="150" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Saved to hub.db FTS5</text>
+  </g>
+
+  <line x1="884" y1="202" x2="930" y2="202" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 4 -->
+  <g transform="translate(936, 104)">
+    <rect x="0" y="0" width="228" height="196" rx="14" fill="url(#panel)" stroke="#2A313E" stroke-width="1.2"/>
+    <text x="18" y="30" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">STEP 04</text>
+    <text x="18" y="54" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600">Idle Reap &amp; Reset</text>
+    <text x="18" y="84" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">1h idle -&gt; reap proc</text>
+    <text x="18" y="106" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Native files kept safe</text>
+    <text x="18" y="128" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Explicit /reset only</text>
+    <text x="18" y="150" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">cleans TeleSense turn</text>
+  </g>
+</svg>

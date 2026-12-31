@@ -1,0 +1,21 @@
+# Binaries & build artifacts
+dist/
+cmd/telesense-setup/payload/
+*.exe
+*.out
+*.test
+
+# Local runtime & secrets (never commit)
+.env
+*.db
+*.db-shm
+*.db-wal
+*.bak
+*.tmp
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
